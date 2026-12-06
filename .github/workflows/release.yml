@@ -46,6 +46,16 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: sudo apt-get update && sudo apt-get install -y libarchive-tools
 
+      - name: Capture rpmbuild errors
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo cp /usr/bin/rpmbuild /usr/bin/rpmbuild.real
+          sudo tee /usr/local/bin/rpmbuild >/dev/null <<'EOF'
+          #!/bin/bash
+          /usr/bin/rpmbuild.real "$@" 2> >(tee /tmp/rpmbuild.err >&2)
+          EOF
+          sudo chmod +x /usr/local/bin/rpmbuild
+
       - name: Create/update GitHub release (tag builds only)
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
@@ -73,6 +83,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npx electron-builder ${{ matrix.args }} --publish ${{ startsWith(github.ref, 'refs/tags/v') && 'always' || 'never' }}
+
+      - name: Show rpmbuild errors
+        if: failure() && matrix.os == 'ubuntu-latest'
+        run: cat /tmp/rpmbuild.err || true
 
       - name: Remove redundant multi-arch portable
         if: matrix.os == 'windows-latest'
