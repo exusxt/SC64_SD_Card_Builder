@@ -306,6 +306,7 @@ const es = {
   'format.failed': 'Error al formatear: {message}',
   'format.cancelled': 'Formato cancelado',
   'format.elevationRequired': 'Se requieren privilegios de administrador para formatear una unidad física. Ejecuta la aplicación como administrador e inténtalo de nuevo.',
+  'format.unknownDrive': 'La unidad seleccionada ya no está disponible. Actualiza la lista de unidades e inténtalo de nuevo.',
   "update.check": "Buscar actualizaciones",
   "update.checking": "Buscando actualizaciones…",
   "update.available": "Hay una nueva versión ({version}) disponible.",

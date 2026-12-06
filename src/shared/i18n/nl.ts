@@ -306,6 +306,7 @@ const nl = {
   'format.failed': 'Formattering mislukt: {message}',
   'format.cancelled': 'Formattering geannuleerd',
   'format.elevationRequired': 'Beheerdersrechten zijn vereist om een fysieke schijf te formatteren. Voer de app uit als beheerder en probeer het opnieuw.',
+  'format.unknownDrive': 'Het geselecteerde station is niet meer beschikbaar. Vernieuw de lijst met stations en probeer het opnieuw.',
   "update.check": "Controleren op updates",
   "update.checking": "Controleren op updates…",
   "update.available": "Er is een nieuwe versie ({version}) beschikbaar.",

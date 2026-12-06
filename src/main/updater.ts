@@ -17,6 +17,9 @@ import type { AppEvent } from '../shared/types'
 
 let win: BrowserWindow | null = null
 let busy = false
+// The autoUpdater event listeners are global, so they are wired once even if a
+// macOS window is closed and reopened later.
+let wired = false
 
 // electron-builder's portable wrapper sets these env vars; electron-updater has no
 // portable support and would otherwise run the NSIS installer instead of updating.
@@ -178,6 +181,8 @@ function updaterErrorMessage(err: unknown): string {
  */
 export function initUpdater(w: BrowserWindow): void {
   win = w
+  if (wired) return
+  wired = true
 
   // Auto-download on check, but never auto-install: the user picks when to
   // quit and apply the update.

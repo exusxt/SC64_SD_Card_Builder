@@ -306,6 +306,7 @@ const hu = {
   'format.failed': 'A formázás nem sikerült: {message}',
   'format.cancelled': 'A formázás megszakítva',
   'format.elevationRequired': 'Fizikai meghajtó formázásához rendszergazdai jogosultság szükséges. Futtassa az alkalmazást rendszergazdaként, és próbálja újra.',
+  'format.unknownDrive': 'A kiválasztott meghajtó már nem érhető el. Frissítse a meghajtólistát, és próbálja újra.',
   "update.check": "Frissítések keresése",
   "update.checking": "Frissítések keresése…",
   "update.available": "Elérhető egy új verzió ({version}).",

@@ -306,6 +306,7 @@ const no = {
   'format.failed': 'Formateringen mislyktes: {message}',
   'format.cancelled': 'Formateringen ble avbrutt',
   'format.elevationRequired': 'Administratorrettigheter kreves for å formatere en fysisk disk. Kjør appen som administrator og prøv igjen.',
+  'format.unknownDrive': 'Den valgte stasjonen er ikke lenger tilgjengelig. Oppdater stasjonslisten og prøv igjen.',
   "update.check": "Se etter oppdateringer",
   "update.checking": "Ser etter oppdateringer…",
   "update.available": "En ny versjon ({version}) er tilgjengelig.",

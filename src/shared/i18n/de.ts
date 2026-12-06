@@ -306,6 +306,7 @@ const de = {
   'format.failed': 'Formatierung fehlgeschlagen: {message}',
   'format.cancelled': 'Formatierung abgebrochen',
   'format.elevationRequired': 'Zum Formatieren eines physischen Laufwerks sind Administratorrechte erforderlich. Führe die App als Administrator aus und versuche es erneut.',
+  'format.unknownDrive': 'Das ausgewählte Laufwerk ist nicht mehr verfügbar. Aktualisieren Sie die Laufwerksliste und versuchen Sie es erneut.',
   "update.check": "Nach Updates suchen",
   "update.checking": "Suche nach Updates…",
   "update.available": "Eine neue Version ({version}) ist verfügbar.",

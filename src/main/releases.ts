@@ -84,6 +84,7 @@ function githubRequest<T>(path: string, force = false): Promise<T> {
       (res) => {
         let body = ''
         res.on('data', (c) => (body += c))
+        res.on('error', reject)
         res.on('end', () => {
           if (res.statusCode && res.statusCode >= 400) {
             const stale = readCache()[key]
@@ -94,7 +95,21 @@ function githubRequest<T>(path: string, force = false): Promise<T> {
             reject(new Error(`GitHub API ${res.statusCode}: ${body.slice(0, 300)}`))
             return
           }
-          const data = JSON.parse(body)
+          // A proxy or captive portal can answer 200 with HTML/empty text. Parse
+          // defensively so a bad response rejects the lookup instead of throwing
+          // an uncaught exception inside this stream handler.
+          let data: unknown
+          try {
+            data = JSON.parse(body)
+          } catch {
+            const stale = readCache()[key]
+            if (stale && stale.data !== undefined) {
+              resolve(stale.data as T)
+              return
+            }
+            reject(new Error('GitHub API returned an invalid response'))
+            return
+          }
           storeCache(key, data)
           resolve(data as T)
         })

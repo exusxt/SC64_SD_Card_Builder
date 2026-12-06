@@ -16,37 +16,37 @@ See the **[project website](https://exusxt.github.io/SC64_SD_Card_Builder)** for
 
 ## Supported operating systems
 
-The executables below are the actual artifacts shipped with the current release (v0.11.2). All of them are published to the [Releases page](https://github.com/exusxt/SC64_SD_Card_Builder/releases).
+The executables below are the actual artifacts shipped with the current release (v1.0.0). All of them are published to the [Releases page](https://github.com/exusxt/SC64_SD_Card_Builder/releases).
 
 ### Windows
 
 | Architecture | Executable | Type | Update channel |
 |--------------|------------|------|----------------|
-| x64 / arm64 | `SC64-SD-Card-Builder-Setup-0.11.2.exe` | NSIS installer | `latest.yml` |
-| x64 | `SC64-SD-Card-Builder-0.11.2-x64.exe` | Portable (no install) | `latest.yml` |
-| arm64 | `SC64-SD-Card-Builder-0.11.2-arm64.exe` | Portable (no install) | `latest.yml` |
+| x64 / arm64 | `SC64-SD-Card-Builder-Setup-1.0.0.exe` | NSIS installer | `latest.yml` |
+| x64 | `SC64-SD-Card-Builder-1.0.0-x64.exe` | Portable (no install) | `latest.yml` |
+| arm64 | `SC64-SD-Card-Builder-1.0.0-arm64.exe` | Portable (no install) | `latest.yml` |
 
 ### macOS
 
 | Architecture | Executable | Type | Update channel |
 |--------------|------------|------|----------------|
-| x64 (Intel) | `SC64-SD-Card-Builder-0.11.2.dmg` | DMG installer | `latest-mac.yml` |
-| x64 (Intel) | `SC64-SD-Card-Builder-0.11.2-mac.zip` | ZIP (updates) | `latest-mac.yml` |
-| arm64 (Apple Silicon) | `SC64-SD-Card-Builder-0.11.2-arm64.dmg` | DMG installer | `latest-mac.yml` |
-| arm64 (Apple Silicon) | `SC64-SD-Card-Builder-0.11.2-arm64-mac.zip` | ZIP (updates) | `latest-mac.yml` |
+| x64 (Intel) | `SC64-SD-Card-Builder-1.0.0.dmg` | DMG installer | `latest-mac.yml` |
+| x64 (Intel) | `SC64-SD-Card-Builder-1.0.0-mac.zip` | ZIP (updates) | `latest-mac.yml` |
+| arm64 (Apple Silicon) | `SC64-SD-Card-Builder-1.0.0-arm64.dmg` | DMG installer | `latest-mac.yml` |
+| arm64 (Apple Silicon) | `SC64-SD-Card-Builder-1.0.0-arm64-mac.zip` | ZIP (updates) | `latest-mac.yml` |
 
 ### Linux
 
 | Architecture | Executable | Type | Update channel |
 |--------------|------------|------|----------------|
-| x64 | `SC64-SD-Card-Builder-0.11.2.AppImage` | AppImage (run without install) | `latest-linux.yml` |
-| x64 | `sc64-sd-card-builder_0.11.2_amd64.deb` | Debian / Ubuntu / Mint | `latest-linux.yml` |
-| x64 | `sc64-sd-card-builder-0.11.2.x86_64.rpm` | Fedora / RHEL / openSUSE | `latest-linux.yml` |
-| x64 | `sc64-sd-card-builder-0.11.2.pacman` | Arch Linux / Manjaro | `latest-linux.yml` |
-| arm64 | `SC64-SD-Card-Builder-0.11.2-arm64.AppImage` | AppImage (run without install) | `latest-linux-arm64.yml` |
-| arm64 | `sc64-sd-card-builder_0.11.2_arm64.deb` | Debian / Ubuntu / Mint | `latest-linux-arm64.yml` |
-| arm64 | `sc64-sd-card-builder-0.11.2.aarch64.rpm` | Fedora / RHEL / openSUSE | `latest-linux-arm64.yml` |
-| arm64 | `sc64-sd-card-builder-0.11.2.aarch64.pacman` | Arch Linux / Manjaro | `latest-linux-arm64.yml` |
+| x64 | `SC64-SD-Card-Builder-1.0.0.AppImage` | AppImage (run without install) | `latest-linux.yml` |
+| x64 | `sc64-sd-card-builder_1.0.0_amd64.deb` | Debian / Ubuntu / Mint | `latest-linux.yml` |
+| x64 | `sc64-sd-card-builder-1.0.0.x86_64.rpm` | Fedora / RHEL / openSUSE | `latest-linux.yml` |
+| x64 | `sc64-sd-card-builder-1.0.0.pacman` | Arch Linux / Manjaro | `latest-linux.yml` |
+| arm64 | `SC64-SD-Card-Builder-1.0.0-arm64.AppImage` | AppImage (run without install) | `latest-linux-arm64.yml` |
+| arm64 | `sc64-sd-card-builder_1.0.0_arm64.deb` | Debian / Ubuntu / Mint | `latest-linux-arm64.yml` |
+| arm64 | `sc64-sd-card-builder-1.0.0.aarch64.rpm` | Fedora / RHEL / openSUSE | `latest-linux-arm64.yml` |
+| arm64 | `sc64-sd-card-builder-1.0.0.aarch64.pacman` | Arch Linux / Manjaro | `latest-linux-arm64.yml` |
 
 ## Features
 
@@ -187,12 +187,12 @@ Auto-updates use GitHub Releases (`github.com/exusxt/SC64_SD_Card_Builder`).
 **All platforms (recommended):** push a `v*` tag and the GitHub Actions workflow (`.github/workflows/release.yml`) builds each platform on its native runner and publishes the artifacts to the release — no local mac/Linux machine needed:
 
 ```bash
-git tag v0.11.2 && git push origin main --tags
+git tag v1.0.0 && git push origin main --tags
 ```
 
 Each runner creates/updates the release (notes come from the `## [vX.Y.Z]` section of `CHANGELOG.md`) and uploads its artifacts: NSIS + portable exe, dmg + zip, AppImage + deb/rpm/pacman, plus `latest.yml` / `latest-mac.yml` / `latest-linux.yml` (and `latest-linux-arm64.yml`) for auto-updates. This is the single publisher — don't also publish locally to the same tag.
 
-**From this machine (bump + tag only):** `npm run release` runs `scripts/release.mjs` — bumps the patch version (or pass one explicitly: `npm run release -- 0.11.2`), generates categorized release notes (Added/Changed/Fixed/Infra from your commit messages) into `CHANGELOG.md`, commits and tags (`v0.11.2`), then pushes — which triggers the CI release above. If git is not on PATH, it falls back to the GitHub Desktop git — override with the `SC64_GIT` env var if needed.
+**From this machine (bump + tag only):** `npm run release` runs `scripts/release.mjs` — bumps the patch version (or pass one explicitly: `npm run release -- 1.0.0`), generates categorized release notes (Added/Changed/Fixed/Infra from your commit messages) into `CHANGELOG.md`, commits and tags (`v1.0.0`), then pushes — which triggers the CI release above. If git is not on PATH, it falls back to the GitHub Desktop git — override with the `SC64_GIT` env var if needed.
 
 ```bash
 $env:GH_TOKEN="ghp_..."   # PowerShell: a GitHub token with repo scope

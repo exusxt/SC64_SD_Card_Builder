@@ -5,6 +5,7 @@ import { gitRun, lastTag, commitsInRange, renderSection } from './changelog.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const packageFile = path.join(root, 'package.json')
+const lockFile = path.join(root, 'package-lock.json')
 const changelogFile = path.join(root, 'CHANGELOG.md')
 const CHANGELOG_HEADER = [
   '# Changelog',
@@ -65,7 +66,16 @@ if (changelog.includes(`## [${nextTag}]`)) {
 pkg.version = nextVersion
 writeFileSync(packageFile, `${JSON.stringify(pkg, null, 2)}\n`, 'utf8')
 
-gitRun(['add', 'package.json', 'CHANGELOG.md'], root)
+// Keep the lockfile version in sync too; npm install rewrites it later and a
+// stale value makes "npm ci" report the wrong project version.
+if (existsSync(lockFile)) {
+  const lock = JSON.parse(readFileSync(lockFile, 'utf8'))
+  lock.version = nextVersion
+  if (lock.packages && lock.packages['']) lock.packages[''].version = nextVersion
+  writeFileSync(lockFile, `${JSON.stringify(lock, null, 2)}\n`, 'utf8')
+}
+
+gitRun(['add', 'package.json', 'package-lock.json', 'CHANGELOG.md'], root)
 gitRun(['commit', '-m', `Release ${nextTag}`], root)
 gitRun(['tag', nextTag], root)
 console.log(`Committed and tagged ${nextTag}`)

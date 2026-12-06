@@ -306,6 +306,7 @@ const pl = {
   'format.failed': 'Błąd formatowania: {message}',
   'format.cancelled': 'Anulowano formatowanie',
   'format.elevationRequired': 'Do formatowania dysku fizycznego wymagane są uprawnienia administratora. Uruchom aplikację jako administrator i spróbuj ponownie.',
+  'format.unknownDrive': 'Wybrany dysk nie jest już dostępny. Odśwież listę dysków i spróbuj ponownie.',
   "update.check": "Sprawdź aktualizacje",
   "update.checking": "Sprawdzanie aktualizacji…",
   "update.available": "Dostępna jest nowa wersja ({version}).",

@@ -306,6 +306,7 @@ const fi = {
   'format.failed': 'Alustus epäonnistui: {message}',
   'format.cancelled': 'Alustus peruutettu',
   'format.elevationRequired': 'Fyysisen aseman alustaminen vaatii järjestelmänvalvojan oikeudet. Suorita sovellus järjestelmänvalvojana ja yritä uudelleen.',
+  'format.unknownDrive': 'Valittu asema ei ole enää käytettävissä. Päivitä asemaluettelo ja yritä uudelleen.',
   "update.check": "Tarkista päivitykset",
   "update.checking": "Tarkistetaan päivityksiä…",
   "update.available": "Uusi versio ({version}) on saatavilla.",

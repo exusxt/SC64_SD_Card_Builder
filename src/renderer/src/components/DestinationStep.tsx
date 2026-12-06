@@ -11,6 +11,18 @@ import type { T } from '../i18n'
 import { Button, Checkbox, Field, Input, ProgressBar, Select } from './ui'
 import { cn, formatBytes } from '../lib'
 
+// Numeric dot-segment compare so "2.0" and "v2.0.0" are the same version and a
+// card menu newer than the latest release is not offered a downgrade.
+function compareVersions(a: string, b: string): number {
+  const pa = a.replace(/^v/i, '').split('.').map((n) => Number.parseInt(n, 10) || 0)
+  const pb = b.replace(/^v/i, '').split('.').map((n) => Number.parseInt(n, 10) || 0)
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const diff = (pa[i] ?? 0) - (pb[i] ?? 0)
+    if (diff !== 0) return diff
+  }
+  return 0
+}
+
 /**
  * Saves backup/restore panel. The N64FlashcartMenu writes .sav files into
  * saves/ folders next to each game; the user backs those up before formatting
@@ -164,6 +176,15 @@ export function DestinationStep({
   useEffect(() => {
     setFolderDraft(settings.folder ?? '')
   }, [settings.folder])
+  // Restore the right clone tab when a card was selected in an earlier session:
+  // without this the picker opened on "Folder" and the card select looked empty.
+  useEffect(() => {
+    if (!settings.preparedSource) return
+    const src = settings.preparedSource.trim().replace(/[\\/]+$/, '').toLowerCase()
+    if (drives.some((d) => d.removable && (d.mountpoint ?? '').trim().replace(/[\\/]+$/, '').toLowerCase() === src)) {
+      setCloneSourceMode('card')
+    }
+  }, [settings.preparedSource, drives])
   // Only removable drives are offered; internal/system drives are never eligible to be written or formatted.
   const removableDrives = drives.filter((d) => d.removable)
   // Drives that can serve as a clone source: removable, mounted, and not the destination
@@ -203,13 +224,15 @@ export function DestinationStep({
     return { label: m.version, kind: 'version' }
   })()
 
-  // Compare the installed menu against the latest GitHub release tag, ignoring a
-  // leading "v" so "v2.3" and "2.3" are treated as the same version.
+  // Compare the installed menu against the latest GitHub release tag using
+  // numeric segments, so "2.3" equals "v2.3.0" and only a genuinely newer tag
+  // shows the update hint.
   let menuUpdate: 'none' | 'up-to-date' | 'update' = 'none'
-  if (menuStatus.kind !== 'none' && latestMenuTag) {
-    const installed = menuStatus.label.replace(/^[vV]/, '')
-    const latest = latestMenuTag.replace(/^[vV]/, '')
-    menuUpdate = installed === latest ? 'up-to-date' : 'update'
+  if (menuStatus.kind === 'preview' && latestMenuTag) {
+    // Dev builds cannot be compared numerically; a published release is newer.
+    menuUpdate = 'update'
+  } else if (menuStatus.kind !== 'none' && latestMenuTag) {
+    menuUpdate = compareVersions(menuStatus.label, latestMenuTag) < 0 ? 'update' : 'up-to-date'
   }
 
   return (
@@ -525,7 +548,11 @@ export function DestinationStep({
           {cloneSourceMode === 'card' ? (
             <div className="space-y-2">
               <Select
-                value={settings.preparedSource ?? ''}
+                value={
+                  cloneCardDrives.find(
+                    (d) => (d.mountpoint ?? '').trim().replace(/[\\/]+$/, '').toLowerCase() === (settings.preparedSource ?? '').trim().replace(/[\\/]+$/, '').toLowerCase()
+                  )?.mountpoint ?? ''
+                }
                 onChange={(e) => {
                   const mount = e.target.value || null
                   // Card clones always verify so the copy is guaranteed good byte-for-byte.

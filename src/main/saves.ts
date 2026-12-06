@@ -5,8 +5,8 @@
 // card looks exactly like the original.
 
 import { existsSync } from 'node:fs'
-import { copyFile, mkdir, readdir, stat } from 'node:fs/promises'
-import { join } from 'node:path'
+import { copyFile, readdir, stat } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
 import type { Locale } from '../shared/i18n'
 import { translate } from '../shared/i18n'
 import { ensureDir } from './fspaths'
@@ -52,6 +52,42 @@ function relOf(parent: string, child: string): string {
   return child.slice(parent.length).replace(/[/\\]+/g, '/').replace(/^\/|\/$/g, '')
 }
 
+interface SavesTotals {
+  files: number
+  folders: number
+  bytes: number
+}
+
+// Recursively mirrors one saves/ tree, including nested subfolders some games
+// (or hand-made cards) keep under saves/. Symlinks are ignored because Dirent
+// reports them as neither file nor directory.
+async function copySavesTree(srcDir: string, destDir: string, totals: SavesTotals): Promise<void> {
+  let entries
+  try {
+    entries = await readdir(srcDir, { withFileTypes: true })
+  } catch {
+    return
+  }
+  for (const ent of entries) {
+    if (ent.name.startsWith('.')) continue
+    const src = join(srcDir, ent.name)
+    if (ent.isDirectory()) {
+      const target = join(destDir, ent.name)
+      await ensureDir(target)
+      totals.folders++
+      await copySavesTree(src, target, totals)
+    } else if (ent.isFile()) {
+      try {
+        await copyFile(src, join(destDir, ent.name))
+        totals.bytes += (await stat(src)).size
+        totals.files++
+      } catch {
+        // unreadable file: skip rather than abort the whole backup
+      }
+    }
+  }
+}
+
 /**
  * Copies every saves/ tree on the card into backupDir, mirroring the relative
  * layout. Existing backup files are overwritten (a backup should be current).
@@ -67,51 +103,33 @@ export async function backupSaves(cardRoot: string, backupDir: string, locale: L
       bytes: 0
     }
   }
-  let files = 0
-  let folders = 0
-  let bytes = 0
+  const totals: SavesTotals = { files: 0, folders: 0, bytes: 0 }
   try {
     const dirs = await saveDirs(cardRoot)
     for (const d of dirs) {
       const rel = relOf(cardRoot, d)
       const targetDir = join(backupDir, rel)
       await ensureDir(targetDir)
-      folders++
-      let entries
-      try {
-        entries = await readdir(d, { withFileTypes: true })
-      } catch {
-        continue
-      }
-      for (const ent of entries) {
-        if (!ent.isFile()) continue
-        const src = join(d, ent.name)
-        try {
-          await copyFile(src, join(targetDir, ent.name))
-          bytes += (await stat(src)).size
-          files++
-        } catch {
-          // unreadable file: skip rather than abort the whole backup
-        }
-      }
+      totals.folders++
+      await copySavesTree(d, targetDir, totals)
     }
   } catch (e: any) {
     return {
       ok: false,
       message: translate(locale, 'saves.backupError', { message: e?.message ?? String(e) }),
-      files,
-      folders,
-      bytes
+      files: totals.files,
+      folders: totals.folders,
+      bytes: totals.bytes
     }
   }
   return {
     ok: true,
-    message: files > 0
-      ? translate(locale, 'saves.backupDone', { files, folders, path: backupDir })
+    message: totals.files > 0
+      ? translate(locale, 'saves.backupDone', { files: totals.files, folders: totals.folders, path: backupDir })
       : translate(locale, 'saves.backupNone', { path: backupDir }),
-    files,
-    folders,
-    bytes
+    files: totals.files,
+    folders: totals.folders,
+    bytes: totals.bytes
   }
 }
 
@@ -130,11 +148,13 @@ export async function restoreSaves(cardRoot: string, backupDir: string, locale: 
       bytes: 0
     }
   }
-  let files = 0
-  let folders = 0
-  let bytes = 0
+  const totals: SavesTotals = { files: 0, folders: 0, bytes: 0 }
   try {
-    const walk = async (dir: string, rel: string): Promise<void> => {
+    // Only save files are restored: walk the whole backup so nested
+    // "<game>/saves/" trees are found, but never copy anything that is not
+    // inside a saves/ folder. Keeping the old card layout avoids dumping an
+    // unrelated folder the user picked by mistake onto the card root.
+    const walk = async (dir: string, rel: string, inSaves: boolean): Promise<void> => {
       let entries
       try {
         entries = await readdir(dir, { withFileTypes: true })
@@ -145,19 +165,23 @@ export async function restoreSaves(cardRoot: string, backupDir: string, locale: 
         if (ent.name.startsWith('.')) continue
         const src = join(dir, ent.name)
         const relPath = rel ? `${rel}/${ent.name}` : ent.name
-        const target = join(cardRoot, relPath)
+        const isSavesDir = ent.name.toLowerCase() === 'saves'
+        const inside = inSaves || isSavesDir
         if (ent.isDirectory()) {
-          await ensureDir(target)
-          folders++
-          await walk(src, relPath)
-        } else if (ent.isFile()) {
+          if (inside) {
+            await ensureDir(join(cardRoot, relPath))
+            totals.folders++
+          }
+          await walk(src, relPath, inside)
+        } else if (ent.isFile() && inside) {
+          const target = join(cardRoot, relPath)
           // Never clobber an existing save: the menu may have recreated it.
           if (existsSync(target)) continue
-          await mkdir(join(cardRoot, rel), { recursive: true }).catch(() => undefined)
+          await ensureDir(dirname(target))
           try {
             await copyFile(src, target)
-            bytes += (await stat(src)).size
-            files++
+            totals.bytes += (await stat(src)).size
+            totals.files++
           } catch {
             // unreadable source: skip rather than abort the whole restore
           }
@@ -173,23 +197,23 @@ export async function restoreSaves(cardRoot: string, backupDir: string, locale: 
         bytes: 0
       }
     }
-    await walk(backupDir, '')
+    await walk(backupDir, '', false)
   } catch (e: any) {
     return {
       ok: false,
       message: translate(locale, 'saves.restoreError', { message: e?.message ?? String(e) }),
-      files,
-      folders,
-      bytes
+      files: totals.files,
+      folders: totals.folders,
+      bytes: totals.bytes
     }
   }
   return {
     ok: true,
-    message: files > 0
-      ? translate(locale, 'saves.restoreDone', { files, folders })
+    message: totals.files > 0
+      ? translate(locale, 'saves.restoreDone', { files: totals.files, folders: totals.folders })
       : translate(locale, 'saves.restoreNone', { path: backupDir }),
-    files,
-    folders,
-    bytes
+    files: totals.files,
+    folders: totals.folders,
+    bytes: totals.bytes
   }
 }

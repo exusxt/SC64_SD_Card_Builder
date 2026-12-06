@@ -306,6 +306,7 @@ const da = {
   'format.failed': 'Formatering mislykkedes: {message}',
   'format.cancelled': 'Formatering annulleret',
   'format.elevationRequired': 'Der kræves administratorrettigheder for at formatere et fysisk drev. Kør appen som administrator, og prøv igen.',
+  'format.unknownDrive': 'Den valgte drev er ikke længere tilgængeligt. Opdater drevlisten, og prøv igen.',
   "update.check": "Søg efter opdateringer",
   "update.checking": "Søger efter opdateringer…",
   "update.available": "En ny version ({version}) er tilgængelig.",

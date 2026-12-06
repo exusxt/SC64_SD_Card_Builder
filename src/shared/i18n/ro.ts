@@ -306,6 +306,7 @@ const ro = {
   'format.failed': 'Formatarea a eșuat: {message}',
   'format.cancelled': 'Formatare anulată',
   'format.elevationRequired': 'Pentru formatarea unei unități fizice sunt necesare privilegii de administrator. Rulați aplicația ca administrator și încercați din nou.',
+  'format.unknownDrive': 'Unitatea selectată nu mai este disponibilă. Reîmprospătați lista de unități și încercați din nou.',
   "update.check": "Verifică actualizări",
   "update.checking": "Se verifică actualizările…",
   "update.available": "Este disponibilă o versiune nouă ({version}).",

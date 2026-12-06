@@ -306,6 +306,7 @@ const fr = {
   'format.failed': 'Échec du formatage : {message}',
   'format.cancelled': 'Formatage annulé',
   'format.elevationRequired': 'Des privilèges d’administrateur sont requis pour formater un lecteur physique. Lancez l’application en tant qu’administrateur et réessayez.',
+  'format.unknownDrive': 'Le lecteur sélectionné n’est plus disponible. Actualisez la liste des lecteurs et réessayez.',
   "update.check": "Rechercher des mises à jour",
   "update.checking": "Recherche de mises à jour…",
   "update.available": "Une nouvelle version ({version}) est disponible.",

@@ -322,6 +322,7 @@ const en = {
   'format.failed': 'Format failed: {message}',
   'format.cancelled': 'Format cancelled',
   'format.elevationRequired': 'Administrator privileges are required to format a physical drive. Run the app as administrator and try again.',
+  'format.unknownDrive': 'The selected drive is no longer available. Refresh the drive list and try again.',
   "update.check": "Check for updates",
   "update.checking": "Checking for updates…",
   "update.available": "A new version ({version}) is available.",

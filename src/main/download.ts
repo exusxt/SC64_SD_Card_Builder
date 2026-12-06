@@ -5,7 +5,8 @@
 // User-Agent header is always set because GitHub rejects requests without one.
 
 import { createWriteStream } from 'node:fs'
-import { rename } from 'node:fs/promises'
+import { rename, rm } from 'node:fs/promises'
+import { pipeline } from 'node:stream/promises'
 import { dirname, basename } from 'node:path'
 import * as https from 'node:https'
 import * as http from 'node:http'
@@ -48,6 +49,11 @@ function request(url: string, redirects: number, headers: Record<string, string>
         reject(new Error(`HTTP ${status} for ${url}`))
         return
       }
+      if (status < 200 || status >= 300) {
+        res.resume()
+        reject(new Error(`Unexpected HTTP ${status} for ${url}`))
+        return
+      }
       resolve({ res, finalUrl: url })
     })
     req.on('error', reject)
@@ -68,22 +74,28 @@ export async function downloadFile(url: string, destPath: string, opts: Download
     ...(opts.headers ?? {})
   }
   const { res } = await request(url, MAX_REDIRECTS, headers)
-  const total = Number(res.headers['content-length'] ?? 0)
+  const rawTotal = Number(res.headers['content-length'] ?? 0)
+  const total = Number.isFinite(rawTotal) && rawTotal > 0 ? rawTotal : 0
   let received = 0
   await ensureDir(dirname(destPath))
   const tmp = `${destPath}.part`
-  const stream = createWriteStream(tmp)
-  await new Promise<void>((resolve, reject) => {
+  try {
     res.on('data', (chunk: Buffer) => {
       received += chunk.length
       opts.onProgress?.({ received, total })
     })
-    res.pipe(stream)
-    stream.on('finish', resolve)
-    stream.on('error', reject)
-    res.on('error', reject)
-  })
-  await rename(tmp, destPath)
+    // pipeline destroys both sides and rejects if the connection drops, so a
+    // truncated response can never be mistaken for a finished download.
+    await pipeline(res, createWriteStream(tmp))
+    if (total > 0 && received !== total) {
+      throw new Error(`Incomplete download for ${url}: received ${received} of ${total} bytes`)
+    }
+    await rename(tmp, destPath)
+  } catch (e) {
+    // Never leave a partial .part behind; the next attempt starts fresh.
+    await rm(tmp, { force: true }).catch(() => undefined)
+    throw e
+  }
 }
 
 /** Replaces characters that are illegal in Windows file names so a release asset name can become a path. */

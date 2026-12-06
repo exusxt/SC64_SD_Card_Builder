@@ -211,14 +211,29 @@ export function registerIpc(): void {
         message: translate(opts.locale ?? 'en', 'format.elevationRequired')
       }
     }
+    // Re-validate the target against a fresh drive enumeration and use the
+    // size reported by the OS, never the value supplied by the renderer. This
+    // makes it impossible to format a system disk or a device that vanished
+    // since the picker was populated.
     formatCancel = { cancelled: false }
+    const norm = (p?: string | null): string => (p ?? '').replace(/[/\\]+$/, '').toLowerCase()
+    const drives = await listDrives()
+    const target =
+      drives.find((d) => d.device === opts.device && norm(d.mountpoint) === norm(opts.mountpoint)) ??
+      drives.find((d) => d.device === opts.device)
+    if (!target || !target.removable || target.isSystem || !(target.size > 0)) {
+      return {
+        ok: false,
+        message: translate(opts.locale ?? 'en', 'format.unknownDrive')
+      }
+    }
     const req: FormatRequest = {
       device: opts.device,
-      size: opts.size,
+      size: target.size,
       label: opts.label,
       filesystem: opts.filesystem,
       fullFormat: opts.fullFormat,
-      mountpoint: opts.mountpoint,
+      mountpoint: target.mountpoint ?? opts.mountpoint,
       locale: opts.locale
     }
     return formatDisk(req, {

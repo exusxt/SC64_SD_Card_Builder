@@ -306,6 +306,7 @@ const pt = {
   'format.failed': 'Falha na formatação: {message}',
   'format.cancelled': 'Formatação cancelada',
   'format.elevationRequired': 'São necessários privilégios de administrador para formatar uma unidade física. Execute a aplicação como administrador e tente novamente.',
+  'format.unknownDrive': 'A unidade selecionada já não está disponível. Atualize a lista de unidades e tente novamente.',
   "update.check": "Verificar atualizações",
   "update.checking": "Verificando atualizações…",
   "update.available": "Uma nova versão ({version}) está disponível.",

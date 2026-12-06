@@ -51,7 +51,12 @@ function Menu({ label, children }: MenuProps): React.JSX.Element {
         {label}
       </button>
       {open ? (
-        <div className="absolute left-0 top-full z-50 mt-1 min-w-48 overflow-hidden rounded-lg border border-sc64-border bg-sc64-panel p-1 shadow-2xl shadow-black/50">
+        // Clicking any entry selects it and closes the popover; without this the
+        // menu stayed open after a theme/language change.
+        <div
+          onClick={() => setOpen(false)}
+          className="absolute left-0 top-full z-50 mt-1 min-w-48 overflow-hidden rounded-lg border border-sc64-border bg-sc64-panel p-1 shadow-2xl shadow-black/50"
+        >
           {children}
         </div>
       ) : null}

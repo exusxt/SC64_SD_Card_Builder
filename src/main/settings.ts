@@ -23,8 +23,8 @@ function settingsFile(): string {
 /**
  * Loads the current settings, memoized for the lifetime of the process. The
  * saved file is merged over the defaults (top-level and the nested
- * formatOptions object) so fields missing from an older save fall back to
- * defaults instead of becoming undefined.
+ * formatOptions / emulators / romTypes objects) so fields missing from an older
+ * save fall back to defaults instead of becoming undefined.
  */
 export function getSettings(): AppSettings {
   if (cached) return cached
@@ -33,12 +33,15 @@ export function getSettings(): AppSettings {
     if (existsSync(file)) {
       const parsed = JSON.parse(readFileSync(file, 'utf-8')) as Partial<AppSettings>
       // Merge order matters: defaults first, then the save, so a partial save
-      // never drops the other default keys. formatOptions needs its own merge
-      // because it is an object spread, not a scalar.
+      // never drops the other default keys. Object-valued settings need their
+      // own merge so keys added in a newer version (a new emulator or ROM type)
+      // get their defaults instead of becoming undefined.
       cached = {
         ...defaultSettings,
         ...parsed,
-        formatOptions: { ...defaultSettings.formatOptions, ...parsed.formatOptions }
+        formatOptions: { ...defaultSettings.formatOptions, ...(parsed.formatOptions ?? {}) },
+        emulators: { ...defaultSettings.emulators, ...(parsed.emulators ?? {}) },
+        romTypes: { ...defaultSettings.romTypes, ...(parsed.romTypes ?? {}) }
       }
     } else {
       cached = { ...defaultSettings }
@@ -57,7 +60,13 @@ export function getSettings(): AppSettings {
  */
 export function saveSettings(patch: Partial<AppSettings>): AppSettings {
   const current = getSettings()
-  cached = { ...current, ...patch }
+  cached = {
+    ...current,
+    ...patch,
+    formatOptions: { ...current.formatOptions, ...(patch.formatOptions ?? {}) },
+    emulators: { ...current.emulators, ...(patch.emulators ?? {}) },
+    romTypes: { ...current.romTypes, ...(patch.romTypes ?? {}) }
+  }
   try {
     const file = settingsFile()
     mkdirSync(dataDir(), { recursive: true })

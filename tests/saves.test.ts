@@ -36,6 +36,21 @@ describe('backupSaves', () => {
     expect(readFileSync(join(backup, 'GBC', 'Tetris', 'saves', 'TETRIS.sav'), 'utf8')).toBe('gb-data')
   })
 
+  it('includes files in nested saves subfolders', async () => {
+    const card = makeRoot()
+    const backup = makeRoot()
+    const dir = join(card, 'Game (USA)', 'saves', 'extra')
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(join(dir, 'DEEP.sav'), 'nested-save')
+    writeFileSync(join(card, 'Game (USA)', 'saves', 'TOP.sav'), 'top-save')
+
+    const res = await backupSaves(card, backup, 'en')
+    expect(res.ok).toBe(true)
+    expect(res.files).toBe(2)
+    expect(res.folders).toBe(2)
+    expect(readFileSync(join(backup, 'Game (USA)', 'saves', 'extra', 'DEEP.sav'), 'utf8')).toBe('nested-save')
+  })
+
   it('reports no saves found when the card has none', async () => {
     const card = makeRoot()
     const backup = makeRoot()
@@ -65,8 +80,28 @@ describe('restoreSaves', () => {
     const res = await restoreSaves(card, backup, 'en')
     expect(res.ok).toBe(true)
     expect(res.files).toBe(1)
-    expect(res.folders).toBe(2)
+    // Only the saves/ folder itself is counted; its parents are created as a
+    // side effect of restoring that folder.
+    expect(res.folders).toBe(1)
     expect(readFileSync(join(card, 'Zelda (USA)', 'saves', 'ZELDA.sav'), 'utf8')).toBe('restored')
+  })
+
+  it('restores nested save files and ignores unrelated backup contents', async () => {
+    const card = makeRoot()
+    const backup = makeRoot()
+    mkdirSync(join(backup, 'Game', 'saves', 'extra'), { recursive: true })
+    mkdirSync(join(backup, 'Game', 'docs'), { recursive: true })
+    writeFileSync(join(backup, 'Game', 'saves', 'extra', 'DEEP.sav'), 'nested')
+    writeFileSync(join(backup, 'Game', 'docs', 'readme.txt'), 'not a save')
+    writeFileSync(join(backup, 'stray.txt'), 'not a save either')
+
+    const res = await restoreSaves(card, backup, 'en')
+    expect(res.ok).toBe(true)
+    expect(res.files).toBe(1)
+    expect(readFileSync(join(card, 'Game', 'saves', 'extra', 'DEEP.sav'), 'utf8')).toBe('nested')
+    expect(readdirSync(card)).toEqual(['Game'])
+    expect(readdirSync(join(card, 'Game'))).toEqual(['saves'])
+    expect(readdirSync(join(card, 'Game', 'saves', 'extra'))).toEqual(['DEEP.sav'])
   })
 
   it('never overwrites a save the menu already recreated', async () => {

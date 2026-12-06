@@ -708,12 +708,13 @@ class Runner {
           }
         }
 
+        let fileVerified = true
         if (options.verify) {
           // Byte-for-byte comparison of the copy against the source before the
           // next file is written; a normalized file is compared against its
           // normalized bytes instead of a raw hash.
-          const ok = normalizeOrder ? await verifyNormalized(file, target, normalizeOrder) : await verifyFile(file, target)
-          if (ok) {
+          fileVerified = normalizeOrder ? await verifyNormalized(file, target, normalizeOrder) : await verifyFile(file, target)
+          if (fileVerified) {
             verified++
           } else {
             mismatches++
@@ -722,7 +723,8 @@ class Runner {
           }
         }
         const destRel = target.slice(destRoot.length).replace(/^[/\\]/, '')
-        const isVerifyFail = options.verify && mismatches > 0 && rel === firstMismatch
+        // Flag every failing row, not just the first one used in the error toast.
+        const isVerifyFail = options.verify && !fileVerified
         this.rows.push({
           status: isVerifyFail ? 'verify-fail' : (isN64Ext(file) && !n64Header) ? 'not-n64' : 'copied',
           source: rel, target: destRel, size: fileSize(file),
@@ -796,9 +798,14 @@ class Runner {
    * 'fromPrepared' modes). Verifies every byte when requested and throws at
    * the end when any mismatch was found, naming up to five offending files.
    */
-  async copyTree(source: string, dest: string, verify: boolean): Promise<void> {
+  async copyTree(source: string, dest: string, verify: boolean, overwrite = true): Promise<void> {
     this.step('copy', 'running')
     this.step('verify', 'pending')
+    // Recreate the source folder structure first: a staged build contains empty
+    // directories (menu/emulators, stock folders) that listDirDeep does not see.
+    for (const dir of listDirsDeep(source)) {
+      await ensureDir(join(dest, dir.slice(source.length).replace(/^[/\\]/, '')))
+    }
     const files = listDirDeep(source)
     let total = 0
     for (const f of files) total += fileSize(f)
@@ -806,6 +813,7 @@ class Runner {
     let copied = 0
     let doneBytes = 0
     let verified = 0
+    let processed = 0
     const mismatches: string[] = []
     const label = this.t('log.copyingTo', { dest })
 
@@ -813,8 +821,20 @@ class Runner {
       this.checkCancel()
       const rel = file.slice(source.length).replace(/^[/\\]/, '')
       const target = join(dest, rel)
-      await ensureDir(dirname(target))
       const size = fileSize(file)
+      processed++
+      // Staged copies honour the "Overwrite existing files" option; a manual
+      // clone from another card keeps clone semantics and always replaces.
+      if (!overwrite && existsSync(target)) {
+        // Skipped bytes still advance the bar so a mostly-existing card does
+        // not finish the copy step at a partial percentage.
+        doneBytes += size
+        if (processed % 50 === 0 || processed === files.length) {
+          this.progress(doneBytes, total || 1, label)
+        }
+        continue
+      }
+      await ensureDir(dirname(target))
       await copyFile(file, target)
       doneBytes += size
       copied++
@@ -827,7 +847,7 @@ class Runner {
           this.log('error', this.t('log.verifyFail', { file: rel }))
         }
       }
-      if (copied % 50 === 0 || copied === files.length) {
+      if (processed % 50 === 0 || processed === files.length) {
         this.progress(doneBytes, total || 1, label)
       }
     }
@@ -869,6 +889,28 @@ class Runner {
     }
     return report
   }
+}
+
+// Recursively lists directories (not files) under root. Used by copyTree so
+// empty folders such as menu/emulators/ or GBC/ survive a staged copy.
+function listDirsDeep(root: string): string[] {
+  const out: string[] = []
+  const walk = (dir: string): void => {
+    let entries
+    try {
+      entries = readdirSync(dir, { withFileTypes: true })
+    } catch {
+      return
+    }
+    for (const ent of entries) {
+      if (!ent.isDirectory()) continue
+      const p = join(dir, ent.name)
+      out.push(p)
+      walk(p)
+    }
+  }
+  walk(root)
+  return out
 }
 
 // Case-insensitive containment check (paths normalized to the platform
@@ -947,7 +989,7 @@ export async function prepare(options: PrepareOptions, cb: PrepareCallbacks): Pr
 
       let summary: string
       if (options.mode === 'staged') {
-        await runner.copyTree(target, options.destination, options.verify)
+        await runner.copyTree(target, options.destination, options.verify, options.overwrite)
         summary = runner.t('summary.doneCopy', { count: String(runner.lastCopyCount) })
       } else {
         const hasMenu = existsSync(join(target, 'sc64menu.n64'))

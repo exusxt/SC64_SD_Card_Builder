@@ -306,6 +306,7 @@ const cs = {
   'format.failed': 'Formátování selhalo: {message}',
   'format.cancelled': 'Formátování zrušeno',
   'format.elevationRequired': 'K formátování fyzické jednotky jsou nutná oprávnění správce. Spusťte aplikaci jako správce a zkuste to znovu.',
+  'format.unknownDrive': 'Vybraný disk již není k dispozici. Obnovte seznam disků a zkuste to znovu.',
   "update.check": "Zkontrolovat aktualizace",
   "update.checking": "Kontrola aktualizací…",
   "update.available": "Je dostupná nová verze ({version}).",

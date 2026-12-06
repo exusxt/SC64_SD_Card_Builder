@@ -287,19 +287,24 @@ export default function App(): React.JSX.Element {
     setLog([])
     setSteps([])
     setProgress(null)
-    const res = await window.api.format({
-      device: selectedDrive.device,
-      size: selectedDrive.size,
-      label: settings.volumeLabel || 'SUMMERCART',
-      filesystem: settings.formatOptions.filesystem,
-      fullFormat: settings.formatOptions.fullFormat,
-      mountpoint: selectedDrive.mountpoint,
-      locale: settings.language
-    })
-    setFormatResult(res)
-    setResult({ kind: 'format', ok: res.ok, message: res.message })
-    setRunning(null)
-    await refreshDrives()
+    try {
+      const res = await window.api.format({
+        device: selectedDrive.device,
+        size: selectedDrive.size,
+        label: settings.volumeLabel || 'SUMMERCART',
+        filesystem: settings.formatOptions.filesystem,
+        fullFormat: settings.formatOptions.fullFormat,
+        mountpoint: selectedDrive.mountpoint,
+        locale: settings.language
+      })
+      setFormatResult(res)
+      setResult({ kind: 'format', ok: res.ok, message: res.message })
+    } catch (e) {
+      setResult({ kind: 'format', ok: false, message: e instanceof Error ? e.message : String(e) })
+    } finally {
+      setRunning(null)
+      await refreshDrives()
+    }
   }
 
   // Request elevation via relaunchAdmin; guarded against double-click while a
@@ -330,34 +335,39 @@ export default function App(): React.JSX.Element {
     const romTypes = (Object.entries(settings.romTypes) as Array<[string, boolean]>)
       .filter(([, v]) => v)
       .map(([k]) => k)
-    const res = await window.api.prepare({
-      destination,
-      locale: settings.language,
-      mode,
-      preparedSource: settings.preparedSource ?? undefined,
-      downloadMenu: settings.downloadMenu,
-      downloadMetadata: settings.downloadMetadata,
-      createFolders: settings.createFolders,
-      writeMenuConfig: settings.writeMenuConfig,
-      downloadEmulators: settings.downloadEmulators,
-      emulators: settings.emulators,
-      installDDIPL: settings.installDDIPL,
-      ddiplSource: settings.ddiplSource ?? undefined,
-      copyRoms: settings.copyRoms,
-      romSources: settings.romSources,
-      archiveSources: settings.archiveSources,
-      romTypes,
-      createSaves: settings.createSaves,
-      includeSubdirs: settings.includeSubdirs,
-      overwrite: settings.overwrite,
-      verify: settings.verify,
-      organizeRoms: settings.organizeRoms,
-      stockFolders: settings.stockFolders,
-      copyCheats: settings.copyCheats,
-      normalizeN64: settings.normalizeN64
-    })
-    setResult({ kind: 'prepare', ok: res.ok, message: res.summary, report: res.report })
-    setRunning(null)
+    try {
+      const res = await window.api.prepare({
+        destination,
+        locale: settings.language,
+        mode,
+        preparedSource: settings.preparedSource ?? undefined,
+        downloadMenu: settings.downloadMenu,
+        downloadMetadata: settings.downloadMetadata,
+        createFolders: settings.createFolders,
+        writeMenuConfig: settings.writeMenuConfig,
+        downloadEmulators: settings.downloadEmulators,
+        emulators: settings.emulators,
+        installDDIPL: settings.installDDIPL,
+        ddiplSource: settings.ddiplSource ?? undefined,
+        copyRoms: settings.copyRoms,
+        romSources: settings.romSources,
+        archiveSources: settings.archiveSources,
+        romTypes,
+        createSaves: settings.createSaves,
+        includeSubdirs: settings.includeSubdirs,
+        overwrite: settings.overwrite,
+        verify: settings.verify,
+        organizeRoms: settings.organizeRoms,
+        stockFolders: settings.stockFolders,
+        copyCheats: settings.copyCheats,
+        normalizeN64: settings.normalizeN64
+      })
+      setResult({ kind: 'prepare', ok: res.ok, message: res.summary, report: res.report })
+    } catch (e) {
+      setResult({ kind: 'prepare', ok: false, message: e instanceof Error ? e.message : String(e) })
+    } finally {
+      setRunning(null)
+    }
   }
 
   // Route the cancel to whichever operation is currently running.

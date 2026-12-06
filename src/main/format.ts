@@ -240,6 +240,16 @@ export async function formatDisk(req: FormatRequest, cb: FormatCallbacks): Promi
   const platform = process.platform
   const locale = req.locale ?? 'en'
   const t = (key: TranslationKey, vars?: TranslationVars): string => translate(locale, key, vars)
+  // Defense in depth: the device path is later interpolated into native
+  // commands, so reject anything that is not a plain disk node before running.
+  const validDevice =
+    platform === 'win32'
+      ? /^\\\\\.\\PHYSICALDRIVE\d+$/i.test(device)
+      : /^\/dev\/[A-Za-z0-9][A-Za-z0-9/_.-]*$/.test(device) &&
+        !/(^|\/)\.\.?(\/|$)/.test(device)
+  if (!validDevice) {
+    return { ok: false, message: t('format.failed', { message: `Invalid device path: ${device}` }) }
+  }
   let writeDevice = device
 
   try {

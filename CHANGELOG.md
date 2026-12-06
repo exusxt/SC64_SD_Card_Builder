@@ -5,6 +5,35 @@ All notable changes to SC64 SD Card Builder.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v1.0.0] - 2026-12-06
+
+First stable release.
+
+### Added
+
+- Reject truncated or incomplete downloads and clean up partial files
+- Back up and restore save files nested inside `saves/` subfolders
+- Re-validate the format target against a fresh drive list before erasing
+- Single-instance behavior: a second launch focuses the running window
+
+### Changed
+
+- Save restore now only writes files from `saves/` trees and never copies unrelated backup contents
+- Staged copies preserve empty folders and respect "Overwrite existing files"
+- Settings merge new emulator and ROM-type defaults instead of dropping them
+- Menu update checks compare numeric versions
+- In-app navigation is locked to the bundled UI; external links are restricted to http(s)
+
+### Fixed
+
+- Invalid GitHub API responses no longer raise an uncaught exception during update checks
+- A failed prepare/format IPC call no longer leaves the UI stuck in a running state
+- Every failed verification is flagged in the report, not only the first
+- Theme and language menus close after a selection
+- The clone-from-card picker reopens on the card tab with the stored source selected
+
+[Compare v0.11.3...v1.0.0](https://github.com/exusxt/SC64_SD_Card_Builder/compare/v0.11.3...v1.0.0)
+
 ## [v0.11.3] - 2026-08-04
 
 ### Fixed

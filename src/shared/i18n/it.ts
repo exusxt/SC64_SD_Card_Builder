@@ -306,6 +306,7 @@ const it = {
   'format.failed': 'Errore di formattazione: {message}',
   'format.cancelled': 'Formattazione annullata',
   'format.elevationRequired': 'Per formattare un’unità fisica sono necessari privilegi di amministratore. Esegui l’app come amministratore e riprova.',
+  'format.unknownDrive': 'L’unità selezionata non è più disponibile. Aggiorna l’elenco delle unità e riprova.',
   "update.check": "Controlla aggiornamenti",
   "update.checking": "Controllo aggiornamenti…",
   "update.available": "È disponibile una nuova versione ({version}).",

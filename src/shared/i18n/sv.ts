@@ -306,6 +306,7 @@ const sv = {
   'format.failed': 'Formatering misslyckades: {message}',
   'format.cancelled': 'Formateringen avbröts',
   'format.elevationRequired': 'Administratörsrättigheter krävs för att formatera en fysisk enhet. Kör appen som administratör och försök igen.',
+  'format.unknownDrive': 'Den valda enheten är inte längre tillgänglig. Uppdatera enhetslistan och försök igen.',
   "update.check": "Sök efter uppdateringar",
   "update.checking": "Söker efter uppdateringar…",
   "update.available": "En ny version ({version}) finns tillgänglig.",
